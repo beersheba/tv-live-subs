@@ -45,6 +45,20 @@ uv run tvsubs-server --preload auto he
   in `learned_terms.tsv` (git-ignored); they reach the prompts after being seen twice. Edit or promote them by hand.
 - `--record DIR` saves each session's audio for offline replay: `uv run python test_client.py rec.wav --src auto --dst ru`.
 
+### Comparing with Soniox (cloud STT + translation)
+
+Same recording through the local server and through Soniox real-time (`SONIOX_API_KEY` in `.env`; the glossary is
+sent as session context so both sides get the same terms), then side by side:
+
+```sh
+uv run python test_client.py rec.wav --src he --dst ru --out rec.local.jsonl
+uv run python soniox_client.py rec.wav --src he --dst ru --out rec.soniox.jsonl
+uv run python compare.py rec.local.jsonl rec.soniox.jsonl --source [--ref rec.ref.txt]
+```
+
+`--ref` is a hand-checked Hebrew transcript of the recording; with it `compare.py` reports the source WER of each run.
+Soniox lines also carry a lag (arrival time minus the end of the speech in the audio). `--speed 2` replays faster.
+
 ### Where the models live
 
 Everything is a re-downloadable cache, nothing is bundled in the repo:
